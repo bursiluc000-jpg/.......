@@ -1,0 +1,63 @@
+// iOS Alert Trigger (Swift)
+import Firebase
+
+func sendAlert(title: String, body: String, topic: String) {
+    let payload: [String: Any] = [
+        "to": "/topics/\(topic)",
+        "notification": [
+            "title": title,
+            "body": body,
+            "sound": "default"
+        ],
+        "data": [
+            "click_action": "FLUTTER_NOTIFICATION_CLICK",
+            "type": "urgent_alert"
+        ]
+    ]
+
+    Messaging.messaging().send(payload) { error in
+        if let error = error {
+            print("Failed to send alert: \(error)")
+        } else {
+            print("Alert sent successfully!")
+        }
+    }
+}// HomeFeedView.swift
+import SwiftUI
+
+struct AlertItem: Identifiable {
+    let id = UUID()
+    let name: String
+    let location: String
+    let date: String
+    let photo: String
+}
+
+struct HomeFeedView: View {
+    let alerts = [
+        AlertItem(name: "Maria Gonzalez", location: "Houston, TX", date: "March 1, 2026", photo: "placeholder"),
+        AlertItem(name: "James Reed", location: "Nairobi, Kenya", date: "Feb 28, 2026", photo: "placeholder")
+    ]
+
+    var body: some View {
+        NavigationView {
+            List(alerts) { alert in
+                HStack {
+                    Image(systemName: "person.crop.circle.fill")
+                        .font(.largeTitle)
+                        .foregroundColor(.red)
+                    VStack(alignment: .leading) {
+                        Text(alert.name)
+                            .font(.headline)
+                        Text("\(alert.location) • \(alert.date)")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            .navigationTitle("No Name Forgotten")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
